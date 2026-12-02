@@ -1,0 +1,7 @@
+/data/
+/intermediate/
+/results/
+/work/
+/.nextflow/
+/.nextflow.log*
+.DS_Store
