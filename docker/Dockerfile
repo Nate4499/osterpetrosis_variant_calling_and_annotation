@@ -43,10 +43,18 @@ RUN micromamba install -y -n base \
     r-ggplot2 \
     r-dplyr \
     r-tidyr \
+    whatshap \
+    ensembl-vep=116.3 \
     && micromamba clean --all --yes
 
 # Make installed tools available to non-interactive shells
 ENV PATH="/opt/conda/bin:${PATH}"
+
+# The workflow's hg19 reference uses GRCh37 coordinates.
+ENV VEP_DIR_CACHE=/vep-cache \
+    VEP_ASSEMBLY=GRCh37
+
+RUN vep --help > /dev/null
 
 WORKDIR /workspace
 

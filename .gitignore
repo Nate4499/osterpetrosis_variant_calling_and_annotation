@@ -2,6 +2,7 @@
 /intermediate/
 /results/
 /work/
-/.nextflow/
-/.nextflow.log*
+.nextflow/
+.nextflow.log*
+.ipynb_checkpoints/
 .DS_Store
