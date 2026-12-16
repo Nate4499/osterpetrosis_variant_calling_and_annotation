@@ -1,8 +1,10 @@
 # Osteopetrosis Trio Variant Calling and Annotation
 
-A modular Nextflow workflow for finding, annotating, and prioritizing small variants in a parent–child trio. The project uses an osteopetrosis case study to demonstrate how sequencing quality, predicted variant effects, population frequency, and family genotypes can guide variant review.
+I built this project to develop hands-on experience in human variant analysis. Using an osteopetrosis trio case study, I implemented a modular Nextflow pipeline that takes paired-end sequencing reads through quality control, alignment, variant calling, phasing, and Ensembl VEP annotation.
 
-## Workflow
+I then built a Python notebook to parse transcript-level annotations and prioritize candidate variants using call quality, predicted consequences, population frequencies, and family genotypes. The project shows both how I built the workflow and how I evaluated evidence after variant calling.
+
+## What I implemented
 
 | Stage | What it does |
 | --- | --- |
@@ -14,7 +16,13 @@ A modular Nextflow workflow for finding, annotating, and prioritizing small vari
 
 The notebook keeps one row per VEP annotation. An alternate allele can affect several transcripts, so its genomic coordinates can appear in more than one row.
 
-## Run locally
+## How I prioritized variants
+
+- **Call quality and predicted effect.** I started with variants marked PASS by GATK and retained transcript-specific consequences. For example, an intronic annotation near a splice junction remained in the results even when I excluded annotations that were purely intronic. [VEP consequence definitions](https://static.ensembl.org/info/genome/variation/prediction/predicted_data.html)
+- **Population frequency and inheritance.** I used allele frequencies and trio genotypes to narrow the candidate list. I kept missing frequencies visible and treated missing genotype calls as unresolved. [gnomAD](https://doi.org/10.1038/s41586-020-2308-7)
+- **Evidence review.** For the educational case study, I reviewed a prioritized candidate against the published gene–disease literature and documented my reasoning using the ACMG/AMP framework. I considered which criteria the evidence supported and where it was insufficient. The repository contains the reproducible prioritization code. The case-specific evidence review stays local. [ACMG/AMP guidelines](https://doi.org/10.1038/gim.2015.30), [ClinGen variant classification guidance](https://clinicalgenome.org/tools/clingen-variant-classification-guidance)
+
+## Reproducing the analysis
 
 Use Nextflow 26.10.7 or a compatible version, Java 17+, and Docker. Use a GRCh37 reference FASTA, a known-sites VCF with matching contig names, and a PED file whose sample IDs match the read-pair prefixes. The notebook expects the trio sample names `father`, `mother`, and `proband`. For VEP, prepare a cache root containing `homo_sapiens/116_GRCh37/`.
 
@@ -59,4 +67,20 @@ docker/          environment image definition
 notebooks/       VCF parsing and interpretation
 ```
 
-This project demonstrates research-oriented variant prioritization. Its notebook filters produce candidates for review.
+## Scientific references
+
+### Workflow and annotation
+
+- Di Tommaso et al. (2017). *Nextflow enables reproducible computational workflows*. Nature Biotechnology. [Paper](https://doi.org/10.1038/nbt.3820)
+- DePristo et al. (2011). *A framework for variation discovery and genotyping using next-generation DNA sequencing data*. Nature Genetics. [Paper](https://pubmed.ncbi.nlm.nih.gov/21478889/)
+- Garg et al. (2016). *Read-based phasing of related individuals*. Bioinformatics. [Paper](https://doi.org/10.1093/bioinformatics/btw276)
+- McLaren et al. (2016). *The Ensembl Variant Effect Predictor*. Genome Biology. [Paper](https://doi.org/10.1186/s13059-016-0974-4)
+- Karczewski et al. (2020). *The mutational constraint spectrum quantified from variation in 141,456 humans*. Nature. [Paper](https://doi.org/10.1038/s41586-020-2308-7)
+
+### Variant interpretation and disease background
+
+- Richards et al. (2015). ACMG/AMP consensus standards for sequence variant interpretation. Genetics in Medicine. [Guidelines](https://doi.org/10.1038/gim.2015.30)
+- Abou Tayoun et al. (2018). ClinGen recommendations for evaluating predicted loss-of-function variants under PVS1. Human Mutation. [Paper](https://doi.org/10.1002/humu.23626)
+- ClinGen Sequence Variant Interpretation Working Group (2020). Guidance on the strength of rarity or absence as evidence under PM2. [Recommendation](https://www.clinicalgenome.org/site/assets/files/5182/pm2_-_svi_recommendation_-_approved_sept2020.pdf)
+- Tavtigian et al. (2020). Point-based formulation of the ACMG/AMP classification framework. Human Mutation. [Paper](https://doi.org/10.1002/humu.24088)
+- Stark and Savarirayan (2009). *Osteopetrosis*. Orphanet Journal of Rare Diseases. [Review](https://doi.org/10.1186/1750-1172-4-5)
